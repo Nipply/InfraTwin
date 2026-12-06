@@ -1,6 +1,8 @@
 # InfraTwin
 
-InfraTwin is a desktop application for modeling virtual IT infrastructure, testing service continuity, and tracing the effects of failures and recovery. The editor, simulations, project files, and reports run locally after installation.
+InfraTwin is a desktop application for building virtual models of your own IT infrastructure from scratch. Define the components, network links, and service dependencies, then run custom failure and recovery scenarios to see how outages affect service availability and network reachability.
+
+Simulations run locally against the model without connecting to or changing live systems. Use the results to compare designs before making production changes. The outcomes reflect the relationships and assumptions you define in the model.
 
 ## Main features
 
@@ -10,16 +12,35 @@ InfraTwin is a desktop application for modeling virtual IT infrastructure, testi
 - Timed failure and recovery scenarios, historical replay, and Markdown reports.
 - Versioned local JSON projects with migration for older designs.
 
+## Use cases
+
+- **Infrastructure planning and architecture validation** — Map dependencies and check how component failures affect a proposed design.
+- **Disaster recovery and service continuity** — Rehearse recovery steps and see how redundancy and failover affect modeled services.
+- **Change planning** — Run the same scenario before and after a design change to compare the outcomes.
+- **Technical education and training** — Explore how network links, service dependencies, and capacity affect the behavior of a system.
+
 ## Build and run
 
-Install the .NET 10 SDK and use a desktop session with the native dependencies required by Avalonia on your platform. InfraTwin has been launched successfully by users on macOS and Windows. Native smoke testing also ran on Debian Linux with virtual X11. Formal platform certification is pending.
+Install Git and the [.NET 10 SDK](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) for your operating system and processor. Desktop launches have been verified manually on macOS and Windows. The first restore downloads the project's NuGet dependencies.
+
+Clone the repository, build the app, run the automated tests, and launch the desktop workspace:
 
 ```sh
+git clone https://github.com/Nipply/InfraTwin.git
+cd InfraTwin
 dotnet restore
 dotnet build -c Release
 dotnet test -c Release --no-build
 dotnet run -c Release --project src/InfraTwin.Desktop
 ```
+
+## Create your own infrastructure
+
+1. Click **New** to start a blank project. Add components from the library, give them names and settings in the inspector, then click **Apply changes**.
+2. Select a component, choose a relationship such as **Network link** or **Required service**, and click **Link…** to select the other endpoint. For service dependencies, select the consumer first and link it to its provider.
+3. Use **Manage owned groups…** on the component that depends on a group to set redundancy and failover rules. Use **Capacity (optional)** in the inspector to set a component's limit and local demand.
+4. For a quick check, select a component and click **Fail component** or **Recover**. To create a repeatable exercise, go to **Project → Scenarios → New** and add **Fail** and **Recover** events with delays. Save the scenario and select **Play**. Use **Impact** to see which components and services are affected.
+5. Click **Save** to write the model and scenarios to a local JSON project. Use **Open** to reload and edit it, or **Project → Save as…** to keep a separate copy for comparison.
 
 ## Quick start
 
