@@ -39,7 +39,7 @@ public static class SimulationReport
         foreach (var node in project.Components)
         {
             var item = result.Components[node.Id];
-            var capacity = item.Capacity?.Utilization is double value ? $"{item.Capacity.Resource} {value:0}%" : "—";
+            var capacity = item.Capacity?.Utilization is double value ? $"{item.Capacity.Resource} {value:0}%" : "-";
             report.AppendLine($"| {Cell(node.Name)} | {node.Type} | {item.Status} | {SimulationEngine.Describe(item.Service)} | {item.Internal} | {item.External} | {capacity} |");
         }
 
@@ -71,7 +71,7 @@ public static class SimulationReport
         report.AppendLine("| --- | ---: | --- | --- | --- | --- |");
         foreach (var item in history)
         {
-            var offset = item.ScenarioTime is TimeSpan time ? $"{time.TotalSeconds:0.###} s" : "—";
+            var offset = item.ScenarioTime is TimeSpan time ? $"{time.TotalSeconds:0.###} s" : "-";
             report.AppendLine($"| {item.Timestamp:yyyy-MM-dd HH:mm:ss zzz} | {offset} | {item.Level} | {Cell(item.Action)} | {Cell(item.Note)} | {Cell(item.Details)} |");
         }
         report.AppendLine().AppendLine("## Modeling assumptions").AppendLine();

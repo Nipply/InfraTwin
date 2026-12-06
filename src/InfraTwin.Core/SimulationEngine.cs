@@ -30,7 +30,7 @@ public sealed record GroupResult(Guid Id, int Usable, int Required, int Total, A
 public sealed record SimulationMetrics(double? Operational, double? Services, double? Redundancy,
     double? Internal, double? External, double? ImportantServices)
 {
-    public static string Show(double? percent) => percent is double value ? $"{value:0}%" : "—";
+    public static string Show(double? percent) => percent is double value ? $"{value:0}%" : "-";
 }
 
 public sealed record SimulationResult(

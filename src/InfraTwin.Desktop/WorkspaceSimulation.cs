@@ -47,7 +47,7 @@ public sealed partial class WorkspaceViewModel
         : "";
 
     private static string DescribeEvent(SimulationEvent item) =>
-        item.Note.Length > 0 ? $"{item.Action} — {item.Note}" : item.Action;
+        item.Note.Length > 0 ? $"{item.Action} · {item.Note}" : item.Action;
     internal static string TimeLabel(TimeSpan time, bool precise = false) =>
         $"{(int)time.TotalMinutes:00}:{time.Seconds:00}.{(precise ? time.Milliseconds.ToString("000") : (time.Milliseconds / 100).ToString())}";
 
@@ -79,9 +79,9 @@ public sealed partial class WorkspaceViewModel
         DependencyKind.LegacyRequired or DependencyKind.LegacyOptional => "Migrated from v1. This edge still propagates operational state. Change its type to adopt the newer model.",
         _ => "Provider service state affects consumer service availability."
     };
-    public string SelectedService => SelectedId is Guid id ? SimulationEngine.Describe(Result.Components[id].Service) : "—";
-    public string SelectedInternal => SelectedId is Guid id ? Result.Components[id].Internal.ToString() : "—";
-    public string SelectedExternal => SelectedId is Guid id ? Result.Components[id].External.ToString() : "—";
+    public string SelectedService => SelectedId is Guid id ? SimulationEngine.Describe(Result.Components[id].Service) : "-";
+    public string SelectedInternal => SelectedId is Guid id ? Result.Components[id].Internal.ToString() : "-";
+    public string SelectedExternal => SelectedId is Guid id ? Result.Components[id].External.ToString() : "-";
 
     public IReadOnlyList<string> SelectedGroups => Project.Groups
         .Where(group => group.ConsumerId == SelectedId || SelectedId is Guid id && group.Members.Contains(id))

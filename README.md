@@ -14,10 +14,10 @@ Simulations run locally against the model without connecting to or changing live
 
 ## Use cases
 
-- **Infrastructure planning and architecture validation** — Map dependencies and check how component failures affect a proposed design.
-- **Disaster recovery and service continuity** — Rehearse recovery steps and see how redundancy and failover affect modeled services.
-- **Change planning** — Run the same scenario before and after a design change to compare the outcomes.
-- **Technical education and training** — Explore how network links, service dependencies, and capacity affect the behavior of a system.
+- **Infrastructure planning and architecture validation**. Map dependencies and check how component failures affect a proposed design.
+- **Disaster recovery and service continuity**. Rehearse recovery steps and see how redundancy and failover affect modeled services.
+- **Change planning**. Run the same scenario before and after a design change to compare the outcomes.
+- **Technical education and training**. Explore how network links, service dependencies, and capacity affect the behavior of a system.
 
 ## Build and run
 

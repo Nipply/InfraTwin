@@ -49,4 +49,4 @@ Utilization is 100 × (local demand + allocated demand) ÷ limit. Offline compon
 | Important service score | Weighted service score across components with importance greater than one. The number assigned is the weight. |
 | Recovery | Manual fault count and remaining modeled impacts. Scenarios also record impaired steps and faults at scenario end. |
 
-An empty denominator is displayed as a dash. Displayed percentages are rounded to whole numbers. These metrics describe a modeled state and do not estimate uptime, latency or SLA compliance.
+A hyphen marks metrics with an empty denominator. Displayed percentages are rounded to whole numbers. These metrics describe a modeled state and do not estimate uptime, latency or SLA compliance.
