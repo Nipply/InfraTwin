@@ -1,21 +1,18 @@
 # Roadmap
 
-## Next
+## Workspace
 
-- Run native macOS and Windows QA for layout, keyboard focus and file dialogs. Add packaging and signing.
-- Add persisted incident histories and named comparison points so users can review a run after reopening a project.
-- Add keyboard-only canvas traversal, node-level accessibility metadata and link navigation.
-- Route edges around cards and improve link editing on overlapped diagrams.
+- Save incident history and comparison points with the project.
+- Improve keyboard navigation and screen-reader support on the canvas.
+- Route links around cards to make dense diagrams easier to read and edit.
 
-## Simulation depth
+## Simulation
 
-- Add user-named network contexts and failable links.
-- Model service startup requirements, failover delays and recovery windows.
-- Support multiple resource profiles, heterogeneous capacity allocation and workload variations.
-- Add a repeatable benchmark that includes real input responsiveness and paint measurements.
+- Support named network contexts and individual link failures.
+- Model startup ordering, failover delays, and recovery windows.
+- Support multiple capacity profiles per component and more flexible workload allocation.
 
-## Optional integrations
+## Optional features
 
-- Add HTML or PDF export once formatting can be verified on the target platforms.
-- Add optional commentary only with provider configuration, payload review and per-request authorization.
-- Choose a license and distribution policy before public release.
+- Add HTML or PDF report export.
+- Add optional AI commentary with provider settings, a preview of the data to be shared, and confirmation for each request.

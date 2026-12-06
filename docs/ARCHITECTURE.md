@@ -1,6 +1,6 @@
 # Architecture
 
-InfraTwin keeps its five-project structure. The Avalonia composition root injects the simulation session, analysis service and project store into the workspace view model. Core is independent of the desktop and of network providers.
+The Avalonia app wires the simulation session, analysis service, and project store into the workspace view model. Core runs independently of the desktop UI and network providers.
 
 ```mermaid
 flowchart TB
@@ -19,27 +19,21 @@ flowchart TB
 
 | Area | Main source |
 | --- | --- |
-| Domain, limits and reference cleanup | InfraTwin.Core/Topology.cs |
-| Operation, service, redundancy and capacity | InfraTwin.Core/SimulationEngine.cs |
-| Context-filtered network traversal | InfraTwin.Core/NetworkGraph.cs |
-| Layout and topology exploration | InfraTwin.Core/TopologyLayout.cs |
-| Scenario execution, history and replay | InfraTwin.Application/ScenarioPlayback.cs and SimulationSession.cs |
-| Deterministic explanation and Markdown reports | InfraTwin.Application/Analysis.cs and SimulationReport.cs |
-| Optional provider contract | InfraTwin.Application/IncidentCommentary.cs |
-| File validation and migration | InfraTwin.Infrastructure/JsonProjectStore.cs |
-| UI orchestration and rendering | InfraTwin.Desktop/Workspace*.cs, TopologyCanvas.cs and MainWindow.axaml |
+| Topology and simulation | [Topology.cs](../src/InfraTwin.Core/Topology.cs), [SimulationEngine.cs](../src/InfraTwin.Core/SimulationEngine.cs) |
+| Network traversal and layout | [NetworkGraph.cs](../src/InfraTwin.Core/NetworkGraph.cs), [TopologyLayout.cs](../src/InfraTwin.Core/TopologyLayout.cs) |
+| Sessions and timed playback | [SimulationSession.cs](../src/InfraTwin.Application/SimulationSession.cs), [ScenarioPlayback.cs](../src/InfraTwin.Application/ScenarioPlayback.cs) |
+| Analysis and reports | [Analysis.cs](../src/InfraTwin.Application/Analysis.cs), [SimulationReport.cs](../src/InfraTwin.Application/SimulationReport.cs) |
+| Optional AI adapter | [IncidentCommentary.cs](../src/InfraTwin.Application/IncidentCommentary.cs) |
+| JSON storage and migration | [JsonProjectStore.cs](../src/InfraTwin.Infrastructure/JsonProjectStore.cs) |
+| Desktop workspace | [WorkspaceViewModel.cs](../src/InfraTwin.Desktop/WorkspaceViewModel.cs), [TopologyCanvas.cs](../src/InfraTwin.Desktop/TopologyCanvas.cs) |
 
 ## State and history
 
-Topology edits replace project snapshots. A group drag, layout, or multi-delete uses one of the last 50 undo entries. Validation precedes commit. Removing a component cleans up relationships, scenario steps and groups. Undo restores the prior topology, including references.
+The workspace keeps up to 50 undo entries. A group drag, layout, or multi-delete uses one entry. Deleting a component cleans up its relationships, scenario steps, and groups. Undo restores those references.
 
-Operation and service evaluators use monotone work queues. Routing uses context-specific breadth-first traversal with a predecessor map. Layout collapses strongly connected regions, ranks the resulting directed graph and stacks disconnected parts in separate bands. It avoids card overlaps without doing full crossing minimization.
+Operation and service states propagate through work queues. Routing uses breadth-first search for each traffic context. Automatic layout groups cycles, ranks the resulting graph, and places disconnected parts in separate bands.
 
-Interactive playback starts a live scenario at its no-manual-fault baseline. The desktop transport supplies scaled elapsed time to the application-level playback cursor. Each event uses the existing session to evaluate the model and record the resulting fault set. The engine receives a topology and a fault set, with no wall-clock input.
-
-The same transport drives read-only historical replay. Replay evaluates sorted fault IDs against the current semantic revision without changing the live fault set. Older-revision entries remain readable as text. Previous event pauses an active scenario and views applied snapshots. Resume restores the last live result and continues the pending schedule.
-
-Run instantly uses the same event evaluator in an isolated worker session. It publishes the final state and event history after successful completion. Cancellation discards staged results. An active-run guard prevents interactive and instant runs from overlapping. The desktop disables topology edits and manual failures while playback is active or paused.
+Scenarios start with manual faults cleared. The desktop controls playback speed, and the engine recalculates the model from the fault set after each event. Replay reads the recorded fault sets without changing the live result. After a model edit, earlier entries remain readable in the timeline. **Run instantly** uses the same evaluator in a background session and publishes its results when it finishes.
 
 ## Persistence
 
@@ -47,6 +41,6 @@ Schema 2 adds origin and target flags, transit behavior, importance, optional ca
 
 Schema-1 required and optional relationships map to explicit legacy kinds. Migration retains IDs, positions, names, descriptions and configuration. It cannot infer which saved edges were intended as network links. Unknown schema versions, invalid enum values, invalid group configurations and invalid references are rejected. A successful save writes the current schema through a temporary file and same-directory replacement. Viewport, live faults, replay and undo histories are session data.
 
-## Analysis boundary
+## Analysis and reports
 
-Deterministic explanations and report content come from the structured simulation result. The optional commentary adapter accepts an explicit authorization flag and passes a bounded, anonymized projection to an injected provider. Missing configuration, timeout, invalid response and provider failure have explicit outcomes. Commentary has no write path into simulation state. The desktop registers no remote provider.
+Explanations and Markdown reports use the simulation results. The optional AI adapter sends a limited, anonymized summary to a configured provider only when authorized. Its response cannot change simulation state. The desktop app has no provider configured.
