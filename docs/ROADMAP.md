@@ -18,4 +18,3 @@
 
 - Add HTML or PDF export once formatting can be verified on the target platforms.
 - Add optional commentary only with provider configuration, payload review and per-request authorization.
-- Choose a license and distribution policy before public release.
