@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../InfraTwin.Core/InfraTwin.Core.csproj" />
+  </ItemGroup>
+</Project>

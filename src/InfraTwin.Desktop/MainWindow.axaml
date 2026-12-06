@@ -1,0 +1,485 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="using:InfraTwin.Desktop"
+        xmlns:app="using:InfraTwin.Application"
+        xmlns:sys="using:System"
+        x:Class="InfraTwin.Desktop.MainWindow" x:DataType="local:WorkspaceViewModel"
+        Title="{Binding WindowTitle}" Width="1480" Height="900" MinWidth="1000" MinHeight="670"
+        WindowStartupLocation="CenterScreen">
+  <Window.Styles>
+    <Style Selector="Button.palette">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="Padding" Value="3,4" />
+    </Style>
+    <Style Selector="Button.palette:disabled /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Opacity" Value="0.55" />
+    </Style>
+    <Style Selector="Button.primary:disabled /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#192630" />
+      <Setter Property="Foreground" Value="#71849B" />
+      <Setter Property="BorderBrush" Value="#263444" />
+    </Style>
+    <Style Selector="TextBlock.field">
+      <Setter Property="Foreground" Value="{StaticResource Muted}" />
+      <Setter Property="FontSize" Value="12" />
+    </Style>
+    <Style Selector="TabItem">
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="Padding" Value="14,9" />
+    </Style>
+  </Window.Styles>
+
+  <Grid RowDefinitions="54,*,34">
+    <Border Background="#151E29" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1">
+      <Grid Margin="15,0" ColumnDefinitions="Auto,*,Auto">
+        <StackPanel VerticalAlignment="Center" Orientation="Horizontal" Spacing="10">
+          <Border Width="32" Height="32" CornerRadius="7" Background="#193C3D" BorderBrush="#2D5959" BorderThickness="1">
+            <PathIcon Width="19" Height="19" Foreground="{StaticResource Accent}"
+              Data="M2,5 L10,1 L18,5 L10,9 Z M2,8 L10,12 L18,8 L18,10 L10,14 L2,10 Z M2,13 L10,17 L18,13 L18,15 L10,19 L2,15 Z" />
+          </Border>
+          <TextBlock VerticalAlignment="Center" Text="InfraTwin" FontSize="18" FontWeight="Bold" />
+          <Border Width="1" Height="25" Background="{StaticResource Line}" Margin="9,0,3,0" />
+          <Button x:Name="NewButton" IsEnabled="{Binding CanEdit}" Classes="quiet" Content="New" Click="NewClicked" />
+          <Button x:Name="OpenButton" IsEnabled="{Binding CanEdit}" Classes="quiet" Content="Open" Click="OpenClicked" />
+          <Button x:Name="SaveButton" IsEnabled="{Binding CanEdit}" Classes="quiet" Content="Save" Click="SaveClicked" />
+          <Button x:Name="ProjectMenuButton" IsEnabled="{Binding CanEdit}" Classes="quiet" Content="Project ▾">
+            <Button.Flyout>
+              <MenuFlyout>
+                <MenuItem Header="Save as…" Click="SaveAsClicked" />
+                <MenuItem Header="Rename project…" Click="RenameClicked" />
+                <MenuItem Header="Scenarios…" Click="ScenariosClicked" />
+                <MenuItem Header="Export simulation report…" Click="ExportClicked" />
+                <Separator />
+                <MenuItem Header="Load InfraTwin Test Lab" Click="DemoClicked" />
+              </MenuFlyout>
+            </Button.Flyout>
+          </Button>
+          <Border Width="1" Height="25" Background="{StaticResource Line}" Margin="3,0" />
+          <Button Classes="quiet" Content="Undo" Click="UndoClicked" IsEnabled="{Binding CanUndo}" ToolTip.Tip="Undo topology edit (Ctrl+Z)" />
+          <Button Classes="quiet" Content="Redo" Click="RedoClicked" IsEnabled="{Binding CanRedo}" ToolTip.Tip="Redo topology edit (Ctrl+Y)" />
+        </StackPanel>
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+          <Button Classes="quiet" Content="Fit view" Click="FitClicked" ToolTip.Tip="Fit topology to viewport" />
+          <Button Classes="quiet" Content="Reset simulation" IsEnabled="{Binding CanEdit}" Click="ResetClicked" />
+          <Button Classes="primary" Content="Run simulation" IsEnabled="{Binding CanEdit}" Click="RunClicked" />
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <Grid x:Name="WorkspaceColumns" Grid.Row="1" ColumnDefinitions="202,5,*,5,300">
+      <Border x:Name="LibraryPane" Grid.Column="0" MinWidth="150" Background="{StaticResource Panel}" BorderBrush="{StaticResource Line}" BorderThickness="0,0,1,0">
+        <Grid RowDefinitions="Auto,*">
+          <StackPanel Margin="14,16,14,8" Spacing="10">
+            <TextBlock Classes="section" Text="COMPONENT LIBRARY" />
+            <TextBlock Text="Add infrastructure" FontSize="15" FontWeight="SemiBold" />
+            <TextBox Watermark="Search components" Text="{Binding Search, Mode=TwoWay}" AutomationProperties.Name="Search components" />
+          </StackPanel>
+          <ScrollViewer Grid.Row="1" IsEnabled="{Binding CanEdit}" HorizontalScrollBarVisibility="Disabled" Padding="12,0,11,12">
+            <StackPanel Spacing="8">
+              <TextBlock Classes="muted" Text="No matching components." Margin="2,10" IsVisible="{Binding NoPaletteResults}" TextWrapping="Wrap" />
+              <ItemsControl ItemsSource="{Binding Palette}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="local:CatalogGroup">
+                    <StackPanel Margin="0,9,0,0" Spacing="3">
+                      <TextBlock Classes="section" Text="{Binding Name}" Margin="3,0,0,3" FontSize="10" />
+                      <ItemsControl ItemsSource="{Binding Entries}">
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="local:CatalogEntry">
+                            <Button Classes="palette" Click="AddClicked" ToolTip.Tip="{Binding Hint}" AutomationProperties.Name="{Binding Hint}">
+                              <Grid ColumnDefinitions="27,*,18">
+                                <Border Width="25" Height="25" CornerRadius="5" Background="{Binding Background}">
+                                  <Path Width="15" Height="15" Stretch="Uniform" Data="{Binding Geometry}" Stroke="{Binding Foreground}" StrokeThickness="1.4" />
+                                </Border>
+                                <TextBlock Grid.Column="1" Text="{Binding Name}" FontSize="12" VerticalAlignment="Center" Margin="7,0,0,0" />
+                                <TextBlock Grid.Column="2" Text="+" FontSize="14" Foreground="{StaticResource Dim}" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                              </Grid>
+                            </Button>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </StackPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </ScrollViewer>
+        </Grid>
+      </Border>
+
+      <GridSplitter x:Name="LibrarySplitter" Grid.Column="1" ResizeDirection="Columns" ResizeBehavior="PreviousAndNext"
+                    HorizontalAlignment="Stretch" Background="{StaticResource Line}" />
+      <Grid Grid.Column="2" RowDefinitions="67,*,5,192" Background="{StaticResource CanvasBase}">
+        <Border Grid.Row="0" Background="#101822" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1">
+          <Grid Margin="16,0" ColumnDefinitions="*,Auto">
+            <StackPanel VerticalAlignment="Center" Spacing="4">
+              <TextBlock Classes="section" Text="TOPOLOGY WORKSPACE" />
+              <TextBlock Text="{Binding ProjectTitle}" FontSize="21" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+              <Border Background="#15232B" CornerRadius="5" BorderBrush="#2B4048" BorderThickness="1"
+                      Padding="7,5" VerticalAlignment="Center" Margin="5,0">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <Ellipse Width="6" Height="6" Fill="{Binding HealthBrush}" VerticalAlignment="Center" />
+                  <TextBlock Text="{Binding HealthLabel}" Foreground="{Binding HealthBrush}" FontSize="11" VerticalAlignment="Center" />
+                </StackPanel>
+              </Border>
+              <Button x:Name="FindToggle" Classes="quiet" Content="Find" ToolTip.Tip="Find in topology (Ctrl+F)">
+                <Button.Flyout>
+                  <Flyout>
+                    <StackPanel Width="235" Spacing="7">
+                      <TextBox Watermark="Find in topology" Text="{Binding GraphSearch, Mode=TwoWay}" AutomationProperties.Name="Find in topology" />
+                      <TextBlock Classes="muted" Text="No matching components." IsVisible="{Binding ShowNoSearchHits}" />
+                      <ScrollViewer MaxHeight="260" IsVisible="{Binding ShowSearchHits}">
+                        <ItemsControl ItemsSource="{Binding SearchHits}">
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="local:GraphSearchHit">
+                              <Button Content="{Binding Name}" Classes="quiet" HorizontalAlignment="Stretch" Click="SearchHitClicked" />
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                      </ScrollViewer>
+                    </StackPanel>
+                  </Flyout>
+                </Button.Flyout>
+              </Button>
+              <Button Classes="quiet" Content="View ▾">
+                <Button.Flyout>
+                  <MenuFlyout>
+                    <MenuItem Header="Auto layout" Click="LayoutClicked" IsEnabled="{Binding CanEdit}" />
+                    <MenuItem Header="Fit selection" Click="FitSelectionClicked" />
+                    <MenuItem Header="Toggle minimap" Click="MinimapClicked" />
+                    <MenuItem Header="Toggle component library" Click="ToggleLibraryClicked" />
+                    <MenuItem Header="Toggle inspector" Click="ToggleInspectorClicked" />
+                    <MenuItem Header="Toggle snap to grid" Click="ToggleSnapClicked" />
+                  </MenuFlyout>
+                </Button.Flyout>
+              </Button>
+            </StackPanel>
+          </Grid>
+        </Border>
+
+        <Grid Grid.Row="1">
+          <local:TopologyCanvas x:Name="Canvas" AutomationProperties.Name="Infrastructure topology">
+            <local:TopologyCanvas.ContextMenu>
+              <ContextMenu>
+                <MenuItem Header="Fit selection" Click="FitSelectionClicked" IsEnabled="{Binding HasSelection}" />
+                <MenuItem Header="Duplicate selection" Click="DuplicateClicked" IsEnabled="{Binding CanDuplicate}" />
+                <MenuItem Header="Auto layout" Click="LayoutClicked" IsEnabled="{Binding CanEdit}" />
+                <MenuItem Header="Delete selection" Click="DeleteClicked" IsEnabled="{Binding CanEdit}" />
+              </ContextMenu>
+            </local:TopologyCanvas.ContextMenu>
+          </local:TopologyCanvas>
+          <Border HorizontalAlignment="Left" VerticalAlignment="Top" Margin="12" Background="#111B26" CornerRadius="5"
+                  BorderBrush="{StaticResource Line}" BorderThickness="1" Padding="8,5" >
+            <WrapPanel Orientation="Horizontal">
+              <TextBlock Text="— Required" FontSize="10" Foreground="#AAC4DF" Margin="2,0,9,0"
+                         ToolTip.Tip="Required functional dependency, arrow from provider to consumer" />
+              <TextBlock Text="╌ Optional" FontSize="10" Foreground="#8DC0BB" Margin="0,0,9,0" />
+              <TextBlock Text="↔ Network" FontSize="10" Foreground="#8BBEFC" Margin="0,0,9,0" />
+              <TextBlock Text="·· Group" FontSize="10" Foreground="#C3AEFF" Margin="0,0,9,0" />
+              <TextBlock Text="↦ Hosting" FontSize="10" Foreground="#E4BA8D" Margin="0,0,9,0" />
+              <TextBlock Text="╌ External" FontSize="10" Foreground="#DDB66A" />
+            </WrapPanel>
+          </Border>
+          <Border IsVisible="{Binding IsLinking}" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,14"
+                  Background="#173A38" BorderBrush="#44837A" BorderThickness="1" Padding="8,3" CornerRadius="5">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <TextBlock Text="Select a provider" Foreground="{StaticResource Accent}" VerticalAlignment="Center" />
+              <Button Content="Cancel" Classes="quiet" Click="CancelLinkClicked" />
+            </StackPanel>
+          </Border>
+          <Border HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="12" Background="#111B26" CornerRadius="6"
+                  BorderBrush="{StaticResource Line}" BorderThickness="1" Padding="3">
+            <StackPanel Orientation="Horizontal" Spacing="1">
+              <Button Classes="quiet" Content="−" Click="ZoomOutClicked" ToolTip.Tip="Zoom out" AutomationProperties.Name="Zoom out" />
+              <TextBlock Classes="mono" x:Name="ZoomReadout" Text="100%" Width="48" FontSize="11"
+                         Foreground="{StaticResource Muted}" TextAlignment="Center" VerticalAlignment="Center" />
+              <Button Classes="quiet" Content="+" Click="ZoomInClicked" ToolTip.Tip="Zoom in" AutomationProperties.Name="Zoom in" />
+              <Button Classes="quiet" Content="Fit" Click="FitClicked" ToolTip.Tip="Fit view" />
+            </StackPanel>
+          </Border>
+        </Grid>
+
+        <GridSplitter Grid.Row="2" ResizeDirection="Rows" ResizeBehavior="PreviousAndNext" Background="{StaticResource Line}"
+                      Height="5" HorizontalAlignment="Stretch" />
+        <Grid Grid.Row="3" RowDefinitions="34,34,Auto,*" Background="#111922">
+          <Border BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1">
+            <Grid ColumnDefinitions="*,Auto" Margin="14,0">
+              <TextBlock Text="Simulation events" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="1" Classes="section" Text="LATEST FIRST" FontSize="9" VerticalAlignment="Center" />
+            </Grid>
+          </Border>
+          <Grid Grid.Row="1" ColumnDefinitions="Auto,*" Margin="9,2">
+            <StackPanel Orientation="Horizontal" Spacing="3">
+              <Button Content="‹" Classes="quiet" Click="PreviousClicked" IsEnabled="{Binding CanPrevious}" ToolTip.Tip="Previous event" AutomationProperties.Name="Previous event" />
+              <Button x:Name="ReplayPlayButton" Content="Play" Classes="quiet" Click="PlayClicked" IsEnabled="{Binding CanPlay}" AutomationProperties.Name="Play or pause timeline" />
+              <Button Content="›" Classes="quiet" Click="NextClicked" IsEnabled="{Binding CanNext}" ToolTip.Tip="Next event" AutomationProperties.Name="Next event" />
+              <ComboBox x:Name="PlaybackSpeed" SelectedIndex="1" AutomationProperties.Name="Playback speed"><ComboBoxItem Content="0.5×" /><ComboBoxItem Content="1×" /><ComboBoxItem Content="2×" /><ComboBoxItem Content="5×" /></ComboBox>
+              <Button Content="Stop" Classes="quiet" Click="StopClicked" IsVisible="{Binding IsScenarioActive}" ToolTip.Tip="Stop and keep the current live state" />
+              <Button Content="Restart" Classes="quiet" Click="RestartClicked" IsVisible="{Binding CanRestart}" ToolTip.Tip="Run the last scenario again from its baseline" />
+              <Button x:Name="InstantCancelButton" Content="Cancel run" Classes="quiet" Click="StopClicked" IsVisible="False" />
+              <Button Content="Live" Classes="quiet" Click="LiveClicked" IsEnabled="{Binding IsReplay}" ToolTip.Tip="Return to live results" />
+            </StackPanel>
+            <TextBlock Grid.Column="1" Text="{Binding ReplayLabel}" Foreground="{StaticResource Accent}" Margin="7,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" FontSize="11" ToolTip.Tip="{Binding ReplayLabel}" />
+          </Grid>
+          <Grid Grid.Row="2" ColumnDefinitions="Auto,*" Margin="12,2,12,4">
+            <TextBlock Classes="mono muted" Text="{Binding PlaybackElapsed}" FontSize="11" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="1" Text="{Binding PlaybackEvent}" Margin="8,0,0,0" FontSize="11"
+                       TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding PlaybackEvent}" />
+          </Grid>
+          <ListBox Grid.Row="3" ItemsSource="{Binding Events}" Background="Transparent" BorderThickness="0" Padding="0"
+                   ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="Simulation event timeline">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="local:SimulationEventRow">
+                <Grid ColumnDefinitions="66,67,*,1.2*" Margin="8,1">
+                  <TextBlock Classes="mono muted" Text="{Binding Time}" FontSize="11" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="1" Classes="mono" Text="{Binding Level}" Foreground="{Binding Color}" FontSize="10" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="2" Text="{Binding Action}" FontSize="12" Margin="0,0,10,0" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Grid.Column="3" Classes="muted" Text="{Binding Details}" FontSize="11" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                </Grid>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </Grid>
+      </Grid>
+
+      <GridSplitter x:Name="InspectorSplitter" Grid.Column="3" ResizeDirection="Columns" ResizeBehavior="PreviousAndNext"
+                    HorizontalAlignment="Stretch" Background="{StaticResource Line}" />
+      <Border x:Name="InspectorPane" Grid.Column="4" MinWidth="260" Background="{StaticResource Panel}" BorderBrush="{StaticResource Line}" BorderThickness="1,0,0,0">
+        <TabControl x:Name="DetailsTabs" Padding="0">
+          <TabItem Header="Inspector">
+            <ScrollViewer HorizontalScrollBarVisibility="Disabled" Padding="14,12,14,14">
+              <StackPanel x:Name="InspectorContent" Width="262" HorizontalAlignment="Left" Spacing="12">
+                <StackPanel IsVisible="{Binding HasNoSelection}" Spacing="8" Margin="0,5">
+                  <TextBlock Classes="section" Text="SELECTION" />
+                  <TextBlock Text="Nothing selected" FontWeight="SemiBold" FontSize="16" />
+                  <TextBlock Classes="muted" Text="Select a component or a dependency on the canvas to inspect and edit it."
+                             TextWrapping="Wrap" />
+                </StackPanel>
+                <StackPanel IsVisible="{Binding HasEdgeSelection}" IsEnabled="{Binding CanEdit}" Spacing="11">
+                  <TextBlock Classes="section" Text="DEPENDENCY" />
+                  <TextBlock Text="{Binding EdgeLabel}" TextWrapping="Wrap" />
+                  <TextBlock Classes="muted" Text="{Binding RelationshipHelp}" TextWrapping="Wrap" />
+                  <TextBlock Classes="field" Text="Relationship type" />
+                  <ComboBox ItemsSource="{Binding DependencyKinds}" SelectedItem="{Binding EdgeRelationship, Mode=TwoWay}" AutomationProperties.Name="Relationship type" />
+                  <StackPanel IsVisible="{Binding IsNetworkDraft}" Spacing="5">
+                    <CheckBox Content="One way (source → destination)" IsChecked="{Binding EdgeOneWay, Mode=TwoWay}" />
+                    <TextBlock Classes="field" Text="Allowed network contexts" />
+                    <ComboBox ItemsSource="{Binding EdgeContexts}" SelectedItem="{Binding EdgeTraffic, Mode=TwoWay}" AutomationProperties.Name="Allowed contexts" />
+                  </StackPanel>
+                  <Button Content="Apply relationship" Click="ApplyEdgeClicked" />
+                  <Button Classes="danger" Content="Delete dependency" Click="DeleteClicked" />
+                </StackPanel>
+
+                <StackPanel IsVisible="{Binding HasSelection}" Spacing="12">
+                  <Grid ColumnDefinitions="38,*">
+                    <Border Background="{Binding SelectedCatalog.Background}" Width="34" Height="34" CornerRadius="6" HorizontalAlignment="Left">
+                      <Path Width="19" Height="19" Stretch="Uniform" Data="{Binding SelectedCatalog.Geometry}" Stroke="{Binding SelectedCatalog.Foreground}" StrokeThickness="1.55" />
+                    </Border>
+                    <StackPanel Grid.Column="1" Spacing="1" Margin="5,0,0,0">
+                      <TextBlock Text="{Binding SelectedTitle}" FontSize="16" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Classes="muted" Text="{Binding SelectedType}" FontSize="11" />
+                    </StackPanel>
+                  </Grid>
+
+                  <Border Background="#0E1720" BorderBrush="{StaticResource Line}" BorderThickness="1" Padding="9" CornerRadius="5">
+                    <StackPanel Spacing="8">
+                      <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Orientation="Horizontal" Spacing="7">
+                          <Ellipse Width="6" Height="6" Fill="{Binding SelectedStatusBrush}" VerticalAlignment="Center" />
+                          <TextBlock Text="{Binding SelectedStatus}" Foreground="{Binding SelectedStatusBrush}" FontWeight="SemiBold" />
+                        </StackPanel>
+                        <TextBlock Grid.Column="1" Classes="muted" Text="{Binding SelectedOrigin}" FontSize="11" VerticalAlignment="Center" />
+                      </Grid>
+                      <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto" RowSpacing="3">
+                        <TextBlock Classes="field" Text="Service" />
+                        <TextBlock Grid.Column="1" Text="{Binding SelectedService}" FontSize="12" />
+                        <TextBlock Grid.Row="1" Classes="field" Text="Internal access" />
+                        <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding SelectedInternal}" FontSize="12" />
+                        <TextBlock Grid.Row="2" Classes="field" Text="External access" />
+                        <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding SelectedExternal}" FontSize="12" />
+                      </Grid>
+                      <StackPanel Orientation="Horizontal" Spacing="6">
+                        <Button x:Name="FailButton" Classes="danger" Content="Fail component" Click="FailClicked" IsEnabled="{Binding CanFail}" FontSize="11" />
+                        <Button x:Name="RecoverButton" Classes="quiet" Content="Recover" Click="RecoverClicked" IsEnabled="{Binding CanRecover}" FontSize="11" />
+                      </StackPanel>
+                    </StackPanel>
+                  </Border>
+
+                  <StackPanel IsEnabled="{Binding CanEdit}" Spacing="6">
+                    <TextBlock Classes="section" Text="PROPERTIES" />
+                    <TextBlock Classes="field" Text="Name" />
+                    <TextBox Text="{Binding DraftName, Mode=TwoWay}" MaxLength="80" AutomationProperties.Name="Component name" />
+                    <TextBlock Classes="field" Text="Type" />
+                    <ComboBox ItemsSource="{Binding Types}" SelectedItem="{Binding DraftType, Mode=TwoWay}" AutomationProperties.Name="Component type" />
+                    <TextBlock Classes="field" Text="Description" />
+                    <TextBox Text="{Binding DraftDescription, Mode=TwoWay}" MaxLength="2000" AcceptsReturn="True"
+                             Height="60" TextWrapping="Wrap" AutomationProperties.Name="Component description" />
+                    <Expander Header="Configuration" Padding="0" HorizontalAlignment="Stretch">
+                      <TextBox Text="{Binding DraftConfiguration, Mode=TwoWay}" AcceptsReturn="True" MinHeight="62"
+                               MaxHeight="150" Watermark="One key=value per line" AutomationProperties.Name="Component configuration" />
+                    </Expander>
+                    <Expander Header="Network and importance" Padding="0" HorizontalAlignment="Stretch">
+                      <StackPanel Spacing="3">
+                        <CheckBox IsChecked="{Binding DraftTransit, Mode=TwoWay}" Content="Forwards traffic" />
+                        <CheckBox IsChecked="{Binding DraftInternalOrigin, Mode=TwoWay}" Content="Internal access origin" />
+                        <CheckBox IsChecked="{Binding DraftExternalOrigin, Mode=TwoWay}" Content="External access origin" />
+                        <CheckBox IsChecked="{Binding DraftInternalTarget, Mode=TwoWay}" Content="Expect internal access" />
+                        <CheckBox IsChecked="{Binding DraftExternalTarget, Mode=TwoWay}" Content="Expect external access" />
+                        <TextBlock Classes="field" Text="Service importance (1 = standard)" />
+                        <NumericUpDown Minimum="1" Maximum="100" Value="{Binding DraftImportance, Mode=TwoWay}" AutomationProperties.Name="Service importance" />
+                      </StackPanel>
+                    </Expander>
+                    <Expander Header="Capacity (optional)" Padding="0" HorizontalAlignment="Stretch">
+                      <StackPanel Spacing="3">
+                        <CheckBox Content="Enable capacity model" IsChecked="{Binding DraftCapacityEnabled, Mode=TwoWay}" />
+                        <ComboBox ItemsSource="{Binding ResourceKinds}" SelectedItem="{Binding DraftResource, Mode=TwoWay}" AutomationProperties.Name="Resource type" />
+                        <TextBlock Classes="field" Text="Capacity limit" />
+                        <NumericUpDown Value="{Binding DraftLimit, Mode=TwoWay}" Minimum="0.000001" Maximum="1000000000000000" AutomationProperties.Name="Capacity limit" />
+                        <TextBlock Classes="field" Text="Local demand" />
+                        <NumericUpDown Value="{Binding DraftDemand, Mode=TwoWay}" Minimum="0" Maximum="1000000000000000" AutomationProperties.Name="Local demand" />
+                        <TextBlock Classes="field" Text="Degrade at utilization (%)" />
+                        <NumericUpDown Value="{Binding DraftThreshold, Mode=TwoWay}" Minimum="1" Maximum="100" AutomationProperties.Name="Degrade threshold" />
+                        <TextBlock Classes="muted" Text="{Binding SelectedUtilization}" TextWrapping="Wrap" />
+                      </StackPanel>
+                    </Expander>
+                    <Button x:Name="ApplyButton" Content="Apply changes" Click="ApplyClicked" FontSize="11" />
+                  </StackPanel>
+
+                  <Border Height="1" Background="{StaticResource Line}" />
+                  <StackPanel IsEnabled="{Binding CanEdit}" Spacing="6">
+                    <TextBlock Classes="section" Text="RELATIONSHIPS" />
+                    <TextBlock Classes="field" Text="Dependencies and attached network links" TextWrapping="Wrap" />
+                    <ItemsControl ItemsSource="{Binding Dependencies}" IsVisible="{Binding HasDependencyRows}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="local:DependencyRow">
+                          <Grid ColumnDefinitions="*,Auto" Margin="0,2">
+                            <Button Classes="quiet" Content="{Binding Label}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                                    FontSize="11" Padding="4,3" Click="InspectDependencyClicked" />
+                            <Button Grid.Column="1" Classes="quiet" Content="×" Padding="7,2" Click="RemoveDependencyClicked"
+                                    ToolTip.Tip="Remove dependency" AutomationProperties.Name="Remove dependency" />
+                          </Grid>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Grid ColumnDefinitions="*,Auto">
+                      <ComboBox ItemsSource="{Binding NewDependencyKinds}" SelectedItem="{Binding NewRelationship, Mode=TwoWay}" AutomationProperties.Name="New relationship type" />
+                      <Button Grid.Column="1" Content="Link…" IsEnabled="{Binding CanEdit}" Margin="6,0,0,0" Click="LinkClicked" FontSize="11" />
+                    </Grid>
+                  </StackPanel>
+
+                  <Border Height="1" Background="{StaticResource Line}" />
+                  <StackPanel Spacing="6">
+                    <TextBlock Classes="section" Text="REDUNDANCY" />
+                    <ItemsControl ItemsSource="{Binding SelectedGroups}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="sys:String"><TextBlock Text="{Binding}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,6" /></DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Button Content="Manage owned groups…" IsEnabled="{Binding CanEdit}" Click="GroupsClicked" FontSize="11" />
+                  </StackPanel>
+                  <Border Height="1" Background="{StaticResource Line}" />
+                  <StackPanel Spacing="6">
+                    <TextBlock Classes="section" Text="COMPONENT IMPACT" />
+                    <Grid ColumnDefinitions="*,115" ColumnSpacing="5">
+                      <TextBlock Text="Dependency trace" Classes="field" VerticalAlignment="Center" />
+                      <ComboBox Grid.Column="1" ItemsSource="{Binding TraceModes}" SelectedItem="{Binding ExploreMode, Mode=TwoWay}"
+                                ToolTip.Tip="Blue traces providers; teal traces consumers. Card labels show distance." AutomationProperties.Name="Dependency trace" />
+                    </Grid>
+                    <TextBlock Classes="muted" Text="{Binding SelectedExplanation}" FontSize="12" TextWrapping="Wrap" />
+                    <ItemsControl ItemsSource="{Binding SelectedPaths}" IsVisible="{Binding HasSelectedPaths}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="sys:String">
+                          <TextBlock Classes="mono" Text="{Binding}" Foreground="{StaticResource Info}" TextWrapping="Wrap" FontSize="10" Margin="0,2" />
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Button Classes="quiet" Content="View incident impact" Click="ShowImpactClicked" IsEnabled="{Binding HasIncidents}" FontSize="11" />
+                  </StackPanel>
+                  <Button Classes="danger" Content="Delete component" IsEnabled="{Binding CanEdit}" Click="DeleteClicked" FontSize="11" />
+                </StackPanel>
+              </StackPanel>
+            </ScrollViewer>
+          </TabItem>
+
+          <TabItem Header="Impact">
+            <ScrollViewer HorizontalScrollBarVisibility="Disabled" Padding="14,14,14,14">
+              <StackPanel x:Name="ImpactContent" Width="262" HorizontalAlignment="Left" Spacing="12">
+                <TextBlock Classes="section" Text="DETERMINISTIC ANALYSIS" />
+                <Border Background="#0E1720" BorderBrush="{StaticResource Line}" BorderThickness="1" Padding="10" CornerRadius="5">
+                  <StackPanel Spacing="3">
+                    <TextBlock Classes="field" Text="Modeled service score" />
+                    <TextBlock Text="{Binding Health}" Foreground="{Binding HealthBrush}" FontSize="27" FontWeight="SemiBold" />
+                    <TextBlock Classes="muted" Text="{Binding Summary}" TextWrapping="Wrap" />
+                  </StackPanel>
+                </Border>
+                <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto" RowSpacing="5">
+                  <TextBlock Classes="field" Text="Operational components" /><TextBlock Grid.Column="1" Text="{Binding OpsMetric}" />
+                  <TextBlock Grid.Row="1" Classes="field" Text="Full redundancy coverage" /><TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding GroupMetric}" />
+                  <TextBlock Grid.Row="2" Classes="field" Text="Internal access coverage" /><TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding InternalMetric}" />
+                  <TextBlock Grid.Row="3" Classes="field" Text="External access coverage" /><TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding ExternalMetric}" />
+                  <TextBlock Grid.Row="4" Classes="field" Text="Weighted important services" /><TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding PriorityMetric}" />
+                </Grid>
+                <TextBlock Classes="muted" Text="{Binding RecoveryMetric}" FontSize="11" TextWrapping="Wrap" />
+                <Border IsVisible="{Binding HasScenarioComparison}" Background="#13222D" Padding="8" CornerRadius="5">
+                  <TextBlock Text="{Binding ScenarioComparison}" FontSize="11" TextWrapping="Wrap" />
+                </Border>
+                <StackPanel IsVisible="{Binding HasIncidents}" Spacing="9">
+                  <TextBlock Classes="section" Text="{Binding FailureHeading}" />
+                  <ItemsControl ItemsSource="{Binding Analysis.DirectFailures}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="app:ImpactExplanation">
+                        <StackPanel Margin="0,1,0,7" Spacing="2">
+                          <Button Classes="quiet" Content="{Binding Name}" Click="RevealImpactClicked" Foreground="{StaticResource Red}" Padding="2,2" />
+                          <TextBlock Classes="muted" Text="{Binding Summary}" FontSize="11" TextWrapping="Wrap" />
+                        </StackPanel>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <Border Height="1" Background="{StaticResource Line}" />
+                  <TextBlock Classes="section" Text="{Binding ImpactHeading}" />
+                  <ItemsControl ItemsSource="{Binding Analysis.AffectedComponents}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="app:ImpactExplanation">
+                        <Border Background="#151F2B" CornerRadius="5" Margin="0,0,0,7" Padding="8">
+                          <StackPanel Spacing="4">
+                            <Button Classes="quiet" Content="{Binding Name}" Click="RevealImpactClicked" Padding="2,2" />
+                            <TextBlock Classes="muted" Text="{Binding Summary}" FontSize="11" TextWrapping="Wrap" />
+                            <ItemsControl ItemsSource="{Binding Chains}">
+                              <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="sys:String">
+                                  <TextBlock Classes="mono" Text="{Binding}" Foreground="{StaticResource Info}" TextWrapping="Wrap" FontSize="10" Margin="0,2" />
+                                </DataTemplate>
+                              </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                          </StackPanel>
+                        </Border>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+              </StackPanel>
+            </ScrollViewer>
+          </TabItem>
+        </TabControl>
+      </Border>
+    </Grid>
+
+    <Border Grid.Row="2" Background="#111923" BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0">
+      <Grid ColumnDefinitions="*,Auto" Margin="12,0">
+        <TextBlock Classes="muted" Text="{Binding Notice}" FontSize="11" TextTrimming="CharacterEllipsis"
+                   ToolTip.Tip="{Binding Notice}" VerticalAlignment="Center" Margin="0,0,14,0" />
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="13" VerticalAlignment="Center">
+          <TextBlock Classes="mono muted" Text="{Binding TotalLabel}" FontSize="11" />
+          <TextBlock Classes="mono" Text="{Binding OnlineLabel}" Foreground="{StaticResource Green}" FontSize="11" />
+          <TextBlock Classes="mono" Text="{Binding DegradedLabel}" Foreground="{StaticResource Amber}" FontSize="11" />
+          <TextBlock Classes="mono" Text="{Binding OfflineLabel}" Foreground="{StaticResource Red}" FontSize="11" />
+          <TextBlock Classes="mono" Text="{Binding Health, StringFormat='{}{0} service'}" Foreground="{Binding HealthBrush}" FontSize="11" />
+        </StackPanel>
+      </Grid>
+    </Border>
+  </Grid>
+</Window>

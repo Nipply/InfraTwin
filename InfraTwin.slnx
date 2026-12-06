@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/InfraTwin.Application/InfraTwin.Application.csproj" />
+    <Project Path="src/InfraTwin.Core/InfraTwin.Core.csproj" />
+    <Project Path="src/InfraTwin.Desktop/InfraTwin.Desktop.csproj" />
+    <Project Path="src/InfraTwin.Infrastructure/InfraTwin.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/InfraTwin.Tests/InfraTwin.Tests.csproj" />
+  </Folder>
+</Solution>

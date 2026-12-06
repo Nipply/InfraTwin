@@ -1,0 +1,71 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="InfraTwin.Desktop.App" RequestedThemeVariant="Dark">
+  <Application.Resources>
+    <SolidColorBrush x:Key="Panel">#121923</SolidColorBrush>
+    <SolidColorBrush x:Key="CanvasBase">#0C121A</SolidColorBrush>
+    <SolidColorBrush x:Key="Line">#263444</SolidColorBrush>
+    <SolidColorBrush x:Key="Text">#E0E8F4</SolidColorBrush>
+    <SolidColorBrush x:Key="Muted">#A1B1C6</SolidColorBrush>
+    <SolidColorBrush x:Key="Dim">#7F93AD</SolidColorBrush>
+    <SolidColorBrush x:Key="Accent">#70DCCD</SolidColorBrush>
+    <SolidColorBrush x:Key="Info">#9CBDFF</SolidColorBrush>
+    <SolidColorBrush x:Key="Green">#57DBA8</SolidColorBrush>
+    <SolidColorBrush x:Key="Amber">#F3BD70</SolidColorBrush>
+    <SolidColorBrush x:Key="Red">#FF8797</SolidColorBrush>
+    <SolidColorBrush x:Key="SystemAccentColorBrush">#70DCCD</SolidColorBrush>
+  </Application.Resources>
+  <Application.Styles>
+    <FluentTheme />
+    <Style Selector="Window">
+      <Setter Property="Background" Value="{StaticResource Panel}" />
+      <Setter Property="Foreground" Value="{StaticResource Text}" />
+      <Setter Property="FontFamily" Value="Inter, Open Sans, Segoe UI, sans-serif" />
+      <Setter Property="FontSize" Value="13" />
+    </Style>
+    <Style Selector="TextBlock.section">
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="FontSize" Value="11" />
+      <Setter Property="Foreground" Value="{StaticResource Dim}" />
+      <Setter Property="LetterSpacing" Value="0.9" />
+    </Style>
+    <Style Selector="TextBlock.muted"><Setter Property="Foreground" Value="{StaticResource Muted}" /></Style>
+    <Style Selector="TextBlock.mono"><Setter Property="FontFamily" Value="Cascadia Mono, DejaVu Sans Mono, monospace" /></Style>
+    <Style Selector="Button">
+      <Setter Property="Padding" Value="10,5" />
+      <Setter Property="CornerRadius" Value="5" />
+      <Setter Property="MinHeight" Value="30" />
+    </Style>
+    <Style Selector="Button.quiet"><Setter Property="Background" Value="Transparent" /></Style>
+    <Style Selector="Button.quiet:disabled /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="#71849B" />
+    </Style>
+    <Style Selector="Button.primary">
+      <Setter Property="Background" Value="#174439" />
+      <Setter Property="BorderBrush" Value="#2E6759" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="Foreground" Value="#C0F8EE" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="Button.danger">
+      <Setter Property="Background" Value="#35212B" />
+      <Setter Property="BorderBrush" Value="#613444" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="Foreground" Value="{StaticResource Red}" />
+    </Style>
+    <Style Selector="TextBox">
+      <Setter Property="Background" Value="#0F1620" />
+      <Setter Property="BorderBrush" Value="{StaticResource Line}" />
+      <Setter Property="CornerRadius" Value="5" />
+      <Setter Property="FontSize" Value="12" />
+    </Style>
+    <Style Selector="ComboBox">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Background" Value="#0F1620" />
+      <Setter Property="BorderBrush" Value="{StaticResource Line}" />
+      <Setter Property="CornerRadius" Value="5" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+    </Style>
+  </Application.Styles>
+</Application>
